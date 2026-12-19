@@ -1,0 +1,19 @@
+{
+  "//": "Merge into a fresh Unity 6 'Universal 3D' project's Packages/manifest.json with tools/merge_manifest.py (Option B in SETUP.md).",
+  "scopedRegistries": [
+    {
+      "name": "Meta XR",
+      "url": "https://npm.developer.oculus.com",
+      "scopes": [
+        "com.meta.xr"
+      ]
+    }
+  ],
+  "dependencies": {
+    "com.meta.xr.sdk.core": "210.0.0",
+    "com.meta.xr.sdk.interaction.ovr": "210.0.0",
+    "com.meta.xr.mrutilitykit": "210.0.0",
+    "com.unity.xr.management": "4.6.1",
+    "com.unity.xr.openxr": "1.18.1"
+  }
+}

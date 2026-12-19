@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!--
+  Light Orbs custom main manifest (Unity: Player Settings > Publishing Settings > Custom Main Manifest = ON uses this file).
+  Base = Meta XR Core SDK v210 Editor/AndroidManifest.OVRSubmission.xml.
+  At build time Meta's OVRManifestPreprocessor also adds/removes the XR entries (hand tracking, passthrough,
+  scene, anchors, supportedDevices) from OVRProjectConfig / OVRManager "Quest Features". The XR entries below
+  mirror what it generates so the file is correct even if preprocessing is off.
+  VERIFY: Player Settings > Other Settings > Application Entry Point must be "Activity" to match
+  com.unity3d.player.UnityPlayerActivity below (Unity 6 defaults to GameActivity). If you keep GameActivity,
+  regenerate with Meta > Tools > Create store-compatible AndroidManifest.xml and re-add the NETWORK block.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"
+          android:installLocation="auto">
+
+    <!-- ===== NETWORK (Light Orbs: Govee UDP, Roku HTTP, Deako TCP) ===== -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Needed for WifiManager.MulticastLock so Govee scan replies / mDNS packets are delivered -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+    <!-- ===== META XR (normally injected by OVRManifestPreprocessor) ===== -->
+    <uses-feature android:name="android.hardware.vr.headtracking" android:version="1" android:required="true" />
+    <!-- Hand tracking -->
+    <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
+    <uses-feature android:name="oculus.software.handtracking" android:required="false" />
+    <!-- Passthrough -->
+    <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="true" />
+    <!-- Scene / MRUK room model (runtime permission "Spatial data", requested by the app) -->
+    <uses-permission android:name="com.oculus.permission.USE_SCENE" />
+    <!-- Spatial anchors (lamp targets) -->
+    <uses-permission android:name="com.oculus.permission.USE_ANCHOR_API" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/app_icon"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:configChanges="locale|fontScale|keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:launchMode="singleTask"
+            android:name="com.unity3d.player.UnityPlayerActivity"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="com.oculus.intent.category.VR" />
+            </intent-filter>
+            <meta-data android:name="com.oculus.vr.focusaware" android:value="true" />
+        </activity>
+        <meta-data android:name="unityplayer.SkipPermissionsDialog" android:value="false" />
+        <!-- Quest 3 + 3S. OVRManifestPreprocessor rewrites this from OVRProjectConfig Target Devices. -->
+        <meta-data android:name="com.oculus.supportedDevices" android:value="quest3|quest3s" />
+        <!-- Hand tracking frequency (OVRProjectConfig.handTrackingFrequency); preprocessor manages it -->
+        <meta-data android:name="com.oculus.handtracking.frequency" android:value="HIGH" />
+    </application>
+</manifest>
